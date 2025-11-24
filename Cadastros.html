@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cadastros - IF Horários</title>
+<link rel="stylesheet" href="cadastros.css">
+</head>
+<body>
+
+  <div class="sidebar">
+    <h2 style="padding-left: 10px;">Visualização de Dados</h2>
+    <div style="margin-bottom:8px;">
+      <button onclick="mostrarDisciplinas()">Disciplinas</button>
+      <button onclick="mostrarProfessores()">Professores</button>
+      <button onclick="mostrarVinculos()">Vínculos</button>
+      <button onclick="mostrarCursos()">Cursos</button>
+      <button onclick="mostrarTurmas()">Turmas</button>
+      <button onclick="mostrarHorarios()">Horários</button>
+    </div>
+
+    <div class="data-container" style="margin-top:12px;">
+      <div id="result_disciplinas" style="display:none;">
+        <h3>Disciplinas</h3>
+        <div id="disciplinas-list"></div>
+      </div>
+
+      <div id="result_prof" style="display:none;">
+        <h3>Professores</h3>
+        <div id="professores-list"></div>
+      </div>
+
+      <div id="result_disc_prof" style="display:none;">
+        <h3>Vínculos</h3>
+        <div id="vinculos-list"></div>
+      </div>
+
+      <div id="result_cursos" style="display:none;">
+        <h3>Cursos</h3>
+        <div id="cursos-list"></div>
+      </div>
+
+      <div id="mostrar_turma" style="display:none;">
+        <h3>Turmas</h3>
+        <div id="turmas-list"></div>
+      </div>
+
+      <div id="mostrar_horarios" style="display:none;">
+        <h3>Horários</h3>
+        <div id="horarios-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <h1>IF HORÁRIOS</h1>
+        <p>Cadastro e geração de horários</p>
+      </div>
+      <div>
+        <div style="width: 100%;">
+          <button style="width: 100%; padding: 12px; margin: 10px auto;border: none; background-color: #5cb5f0;color: white;font-size: 16px;cursor: pointer;border-radius: 5px;transition: all 0.3s ease;display: block;" onclick="limparLocalStorage()">Apagar todos os dados</button>
+        </div>      
+        </div>
+    </div>
+
+    <!-- Disciplinas -->
+    <div class="form-section">
+      <h3>Cadastrar Disciplina</h3>
+      <div class="form-group">
+        <input id="disciplina" type="text" placeholder="Ex: Matemática">
+      </div>
+      <button style="width: 100%;padding: 12px;margin: 10px auto; border: none;background-color: #5cb5f0;color: white;font-size: 16px;cursor: pointer;border-radius: 5px;transition: all 0.3s ease;display: block;"onclick="addDisciplina()">Adicionar Disciplina</button>
+    </div>
+
+    <!-- Professores -->
+    <div class="form-section">
+      <h3>Cadastrar Professor</h3>
+      <div class="form-group">
+        <input id="professor" type="text" placeholder="Ex: João Silva">
+      </div>
+      <button style="width: 100%; padding: 12px; margin: 10px auto; border: none;background-color: #5cb5f0;color: white;font-size: 16px;cursor: pointer;border-radius: 5px;transition: all 0.3s ease;display: block;"onclick="addProfessor()">Adicionar Professor</button>
+        <button style="width: 100%;padding: 12px;margin: 10px auto;border: none;background-color: #5cb5f0;color: white;font-size: 16px;cursor: pointer; border-radius: 5px;transition: all 0.3s ease;
+        display: block;"class="btn-secondary" onclick="irParaSegundaPagina()">Definir horários dos professores</button><br>
+
+    </div>
+
+    <!-- Vinculos -->
+    <div class="form-section">
+      <h3>Vincular Professor à Disciplina</h3>
+      <div class="form-group">
+        <input id="prof_id" type="number" min="1" placeholder="Nº do professor na lista (ex: 1)">
+      </div>
+      <div class="form-group">
+        <input id="disc_id" type="number" min="1" placeholder="Nº da disciplina na lista (ex: 1)">
+      </div>
+      <button style="width: 100%;padding: 12px;margin: 10px auto;border: none;background-color: #5cb5f0;color: white;font-size: 16px;cursor: pointer;border-radius: 5px;transition: all 0.3s ease;
+      display: block;" onclick="vincularProfDisc()">Vincular</button>
+    </div>
+
+    <!-- Cursos e Turmas -->
+    <div class="form-section">
+      <h3>Cadastrar Curso e Turma</h3>
+      <div class="form-group">
+        <input id="cursos" type="text" placeholder="Nome do curso (ex: Engenharia)">
+        <button style="width: 100%;padding: 12px;margin: 10px auto;border: none;background-color: #5cb5f0;color: white; font-size: 16px;cursor: pointer;border-radius: 5px;transition: all 0.3s ease;display: block;" onclick="addCurso()">Adicionar Curso</button>
+      </div>
+
+      <hr style="margin:12px 0;">
+
+      <div class="form-group">
+        <label>Selecionar Curso para adicionar Turma:</label>
+        <select id="curso_turma"></select>
+      </div>
+      <div class="form-group">
+        <input id="turma" type="text" placeholder="Nome da turma (ex: Turma A)">
+      </div>
+      <button style="width: 100%;padding: 12px; margin: 10px auto;border: none;background-color: #5cb5f0;color: white;font-size: 16px;cursor: pointer;border-radius: 5px;transition: all 0.3s ease;display: block;" 
+      onclick="addTurma()">Adicionar Turma</button>
+    </div>
+
+    <!-- Configurar Horário da Turma (gera horário usando disponibilidade dos professores) -->
+    <div class="form-section">
+      <h3>Configurar Horário da Turma</h3>
+
+      <div class="form-group">
+        <label>Selecione a Turma (curso → turma):</label>
+        <select id="turma_horario" onchange="selecionarTurmaHorario()">
+          <option value="">-- Selecione uma turma --</option>
+        </select>
+      </div>
+
+      <div id="secao_config_horario" style="display:none;">
+        <div class="form-group">
+          <label>Quantidade de Aulas por Período:</label>
+          <input id="qtd_aulas" type="number" min="1" placeholder="Ex: 4">
+        </div>
+
+        <div class="form-group">
+          <label>Selecione dias/turnos:</label>
+          <div class="dias-container">
+            <div class="dia-btn" onclick="toggleDia(this)">Segunda (manhã)</div>
+            <div class="dia-btn" onclick="toggleDia(this)">Segunda (tarde)</div>
+            <div class="dia-btn" onclick="toggleDia(this)">Terça (manhã)</div>
+            <div class="dia-btn" onclick="toggleDia(this)">Terça (tarde)</div>
+            <div class="dia-btn" onclick="toggleDia(this)">Quarta (manhã)</div>
+            <div class="dia-btn" onclick="toggleDia(this)">Quarta (tarde)</div>
+            <div class="dia-btn" onclick="toggleDia(this)">Quinta (manhã)</div>
+            <div class="dia-btn" onclick="toggleDia(this)">Quinta (tarde)</div>
+            <div class="dia-btn" onclick="toggleDia(this)">Sexta (manhã)</div>
+            <div class="dia-btn" onclick="toggleDia(this)">Sexta (tarde)</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Professores (vínculos) disponíveis para atribuição:</label>
+          <div id="professores_disponiveis"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Professores atribuídos à turma:</label>
+          <div id="professores_atribuidos"></div>
+        </div>
+
+        <button style="width: 100%; padding: 12px;margin: 10px auto;border: none;background-color: #5cb5f0;color: white;font-size: 16px;cursor: pointer; border-radius: 5px;transition: all 0.3s ease;display: block;" 
+        onclick="definirHorario()">Salvar configuração e gerar horário</button>
+        <button style="width: 100%;padding: 12px;margin: 10px auto;border: none;background-color: #5cb5f0;color: white;font-size: 16px;cursor: pointer;border-radius: 5px;transition: all 0.3s ease;display: block;" onclick="gerarTodosHorarios()">Gerar horários de todas as turmas</button>
+
+      </div>
+
+      <div id="secao_visualizar_horario" style="display:none; margin-top:12px;">
+        <h4>Horário gerado</h4>
+        <div id="tabela_horario"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ---- VARIÁVEIS GLOBAIS ----
+  let disciplinas = [];
+  let professores = [];
+  let vinculos = [];
+  let cursos = [];
+  let turmasPorCurso = {};              // {cursoIndex: [turma1, turma2, ...]}
+  let horariosTurmas = {};              // {'cursoIndex-turmaIndex': {dias:[], aulasPorPeriodo, professores: [{professor, disciplina}]}}
+  let professoresTurmas = {};           // same structure keyed by turma
+  let diasSelecionados = [];
+  let turmaHorarioSelecionada = null;   // {cursoIndex, turmaIndex}
+
+  // ---- CARREGAR DADOS AO ABRIR A PÁGINA ----
+  document.addEventListener('DOMContentLoaded', () => {
+    disciplinas = JSON.parse(localStorage.getItem('disciplinas')) || [];
+    professores = JSON.parse(localStorage.getItem('professores')) || [];
+    vinculos = JSON.parse(localStorage.getItem('vinculos')) || [];
+    cursos = JSON.parse(localStorage.getItem('cursos')) || [];
+    turmasPorCurso = JSON.parse(localStorage.getItem('turmasPorCurso')) || {};
+    horariosTurmas = JSON.parse(localStorage.getItem('horariosTurmas')) || {};
+    professoresTurmas = JSON.parse(localStorage.getItem('professoresTurmas')) || {};
+    // preenchimentos iniciais
+    mostrarProfessores();
+    mostrarDisciplinas();
+    mostrarVinculos();
+    mostrarCursos();
+    mostrarTurmas();
+    mostrarHorarios();
+    atualizarSelectCursos();
+    atualizarSelectTurmas();
+  });
+
+  // ---- FUNÇÕES DE ADIÇÃO / SALVAR (cada função salva no localStorage) ----
+  function addDisciplina() {
+    const nome = document.getElementById('disciplina').value.trim();
+    if (!nome) { alert('Insira nome da disciplina'); return; }
+    disciplinas.push(nome);
+    localStorage.setItem('disciplinas', JSON.stringify(disciplinas));
+    document.getElementById('disciplina').value = '';
+    mostrarDisciplinas();
+  }
+
+  function addProfessor() {
+    const nome = document.getElementById('professor').value.trim();
+    if (!nome) { alert('Insira nome do professor'); return; }
+    professores.push(nome);
+    localStorage.setItem('professores', JSON.stringify(professores));
+    document.getElementById('professor').value = '';
+    mostrarProfessores();
+  }
+
+  function vincularProfDisc() {
+    const pid = parseInt(document.getElementById('prof_id').value) - 1;
+    const did = parseInt(document.getElementById('disc_id').value) - 1;
+    if (isNaN(pid) || isNaN(did) || pid < 0 || did < 0 || pid >= professores.length || did >= disciplinas.length) {
+      alert('Números inválidos (verifique as listas).');
+      return;
+    }
+    vinculos.push({ professor: professores[pid], disciplina: disciplinas[did] });
+    localStorage.setItem('vinculos', JSON.stringify(vinculos));
+    document.getElementById('prof_id').value = '';
+    document.getElementById('disc_id').value = '';
+    mostrarVinculos();
+  }
+
+  function addCurso() {
+    const nome = document.getElementById('cursos').value.trim();
+    if (!nome) { alert('Insira nome do curso'); return; }
+    cursos.push(nome);
+    turmasPorCurso[cursos.length - 1] = turmasPorCurso[cursos.length - 1] || [];
+    localStorage.setItem('cursos', JSON.stringify(cursos));
+    localStorage.setItem('turmasPorCurso', JSON.stringify(turmasPorCurso));
+    document.getElementById('cursos').value = '';
+    mostrarCursos();
+    atualizarSelectCursos();
+  }
+
+  function addTurma() {
+    const idx = parseInt(document.getElementById('curso_turma').value);
+    const nome = document.getElementById('turma').value.trim();
+    if (isNaN(idx) || idx < 0) { alert('Selecione um curso'); return; }
+    if (!nome) { alert('Insira nome da turma'); return; }
+    turmasPorCurso[idx] = turmasPorCurso[idx] || [];
+    turmasPorCurso[idx].push(nome);
+    localStorage.setItem('turmasPorCurso', JSON.stringify(turmasPorCurso));
+    document.getElementById('turma').value = '';
+    mostrarTurmas();
+    atualizarSelectTurmas();
+  }
+
+  // ---- VISUALIZAÇÕES ----
+  function esconderSections() {
+    document.querySelectorAll('#result_disciplinas, #result_prof, #result_disc_prof, #result_cursos, #mostrar_turma, #mostrar_horarios')
+      .forEach(el => el.style.display = 'none');
+  }
+
+  function mostrarDisciplinas() {
+    esconderSections();
+    const container = document.getElementById('disciplinas-list');
+    container.innerHTML = '';
+    if (!disciplinas.length) { container.innerHTML = '<p class="empty-message">Nenhuma disciplina cadastrada.</p>'; }
+    else {
+      const ol = document.createElement('ol');
+      disciplinas.forEach(d => { const li = document.createElement('li'); li.textContent = d; ol.appendChild(li); });
+      container.appendChild(ol);
+    }
+    document.getElementById('result_disciplinas').style.display = 'block';
+  }
+
+  function mostrarProfessores() {
+    esconderSections();
+    const container = document.getElementById('professores-list');
+    container.innerHTML = '';
+    if (!professores.length) { container.innerHTML = '<p class="empty-message">Nenhum professor cadastrado.</p>'; }
+    else {
+      const ol = document.createElement('ol');
+      professores.forEach(p => { const li = document.createElement('li'); li.textContent = p; ol.appendChild(li); });
+      container.appendChild(ol);
+    }
+    document.getElementById('result_prof').style.display = 'block';
+  }
+
+  function mostrarVinculos() {
+    esconderSections();
+    const container = document.getElementById('vinculos-list');
+    container.innerHTML = '';
+    if (!vinculos.length) { container.innerHTML = '<p class="empty-message">Nenhum vínculo cadastrado.</p>'; }
+    else {
+      const ul = document.createElement('ul');
+      vinculos.forEach(v => { const li = document.createElement('li'); li.textContent = `${v.professor} → ${v.disciplina}`; ul.appendChild(li); });
+      container.appendChild(ul);
+    }
+    document.getElementById('result_disc_prof').style.display = 'block';
+  }
+
+  function mostrarCursos() {
+    esconderSections();
+    const container = document.getElementById('cursos-list');
+    container.innerHTML = '';
+    if (!cursos.length) { container.innerHTML = '<p class="empty-message">Nenhum curso cadastrado.</p>'; }
+    else {
+      const ol = document.createElement('ol');
+      cursos.forEach(c => { const li = document.createElement('li'); li.textContent = c; ol.appendChild(li); });
+      container.appendChild(ol);
+    }
+    document.getElementById('result_cursos').style.display = 'block';
+  }
+
+  function mostrarTurmas() {
+    esconderSections();
+    const container = document.getElementById('turmas-list');
+    container.innerHTML = '';
+    const keys = Object.keys(turmasPorCurso);
+    if (!keys.length) { container.innerHTML = '<p class="empty-message">Nenhuma turma cadastrada.</p>'; }
+    else {
+      keys.forEach(ci => {
+        const arr = turmasPorCurso[ci] || [];
+        const div = document.createElement('div');
+        div.innerHTML = `<b>${cursos[ci] || 'Curso ' + ci}:</b> ${arr.join(', ') || '(sem turmas)'}`;
+        container.appendChild(div);
+      });
+    }
+    document.getElementById('mostrar_turma').style.display = 'block';
+  }
+
+  function mostrarHorarios() {
+    esconderSections();
+    const container = document.getElementById('horarios-list');
+    container.innerHTML = '';
+    const keys = Object.keys(horariosTurmas || {});
+    if (!keys.length) { container.innerHTML = '<p class="empty-message">Nenhum horário definido.</p>'; }
+    else {
+      keys.forEach(k => {
+        const cfg = horariosTurmas[k];
+        const div = document.createElement('div');
+        const nomeTurma = `${k} (dias: ${cfg.dias.join(', ')})`;
+        div.innerHTML = `<b>${nomeTurma}</b><div>Aulas por período: ${cfg.aulasPorPeriodo}</div>
+                         <div>Professores: ${ (cfg.professores || []).map(p=> p.professor + ' - ' + p.disciplina).join('; ') || '(nenhum)'} </div>`;
+        container.appendChild(div);
+      });
+    }
+    document.getElementById('mostrar_horarios').style.display = 'block';
+  }
+
+  // ---- SELECTS ----
+  function atualizarSelectCursos() {
+    const sel = document.getElementById('curso_turma');
+    sel.innerHTML = '';
+    cursos.forEach((c,i) => {
+      const opt = document.createElement('option'); opt.value = i; opt.textContent = c; sel.appendChild(opt);
+    });
+  }
+
+  function atualizarSelectTurmas() {
+    const sel = document.getElementById('turma_horario');
+    sel.innerHTML = '<option value="">-- Selecione uma turma --</option>';
+    cursos.forEach((curso, cursoIndex) => {
+      const turmas = turmasPorCurso[cursoIndex] || [];
+      if (turmas.length) {
+        const optgroup = document.createElement('optgroup'); optgroup.label = curso;
+        turmas.forEach((turma, turmaIndex) => {
+          const opt = document.createElement('option');
+          opt.value = `${cursoIndex}-${turmaIndex}`;
+          opt.textContent = turma;
+          optgroup.appendChild(opt);
+        });
+        sel.appendChild(optgroup);
+      }
+    });
+  }
+
+  // ---- CONFIGURAR HORÁRIO DA TURMA (UI) ----
+  function selecionarTurmaHorario() {
+    const val = document.getElementById('turma_horario').value;
+    if (!val) {
+      turmaHorarioSelecionada = null;
+      document.getElementById('secao_config_horario').style.display = 'none';
+      return;
+    }
+    const [ci, ti] = val.split('-').map(Number);
+    turmaHorarioSelecionada = { cursoIndex: ci, turmaIndex: ti };
+    // preparar UI
+    document.getElementById('secao_config_horario').style.display = 'block';
+    // limpar dias
+    diasSelecionados = [];
+    document.querySelectorAll('.dia-btn').forEach(b => b.classList.remove('selecionado'));
+    // recuperar se já existe configuração
+    const chave = `${ci}-${ti}`;
+    if (horariosTurmas[chave]) {
+      const cfg = horariosTurmas[chave];
+      document.getElementById('qtd_aulas').value = cfg.aulasPorPeriodo || '';
+      // marcar dias
+      cfg.dias.forEach(d => {
+        document.querySelectorAll('.dia-btn').forEach(b => { if (b.textContent === d) { b.classList.add('selecionado'); diasSelecionados.push(d); }});
+      });
+      // restaurar professores atribuídos
+      professoresTurmas[chave] = professoresTurmas[chave] || cfg.professores || [];
+    } else {
+      document.getElementById('qtd_aulas').value = '';
+      professoresTurmas[`${ci}-${ti}`] = professoresTurmas[`${ci}-${ti}`] || [];
+    }
+    atualizarProfessoresDisponiveis();
+    atualizarProfessoresAtribuidos();
+  }
+
+  function toggleDia(el) {
+    el.classList.toggle('selecionado');
+    const d = el.textContent;
+    if (el.classList.contains('selecionado')) {
+      if (!diasSelecionados.includes(d)) diasSelecionados.push(d);
+    } else {
+      const idx = diasSelecionados.indexOf(d); if (idx > -1) diasSelecionados.splice(idx,1);
+    }
+  }
+
+  function atualizarProfessoresDisponiveis() {
+    const container = document.getElementById('professores_disponiveis');
+    container.innerHTML = '';
+    if (!vinculos.length) { container.innerHTML = '<p class="empty-message">Nenhum vínculo disponível.</p>'; return; }
+    const chave = `${turmaHorarioSelecionada?.cursoIndex}-${turmaHorarioSelecionada?.turmaIndex}`;
+    vinculos.forEach((v, idx) => {
+      const ja = (professoresTurmas[chave] || []).some(p => p.professor === v.professor && p.disciplina === v.disciplina);
+      if (!ja) {
+        const btn = document.createElement('button');
+        btn.style.margin = '4px';
+        btn.textContent = `${v.professor} - ${v.disciplina}`;
+        btn.onclick = () => { adicionarProfessorNaTurma(idx); };
+        container.appendChild(btn);
+      }
+    });
+  }
+
+  function adicionarProfessorNaTurma(vinculoIndex) {
+    const chave = `${turmaHorarioSelecionada.cursoIndex}-${turmaHorarioSelecionada.turmaIndex}`;
+    professoresTurmas[chave] = professoresTurmas[chave] || [];
+    professoresTurmas[chave].push(vinculos[vinculoIndex]);
+    localStorage.setItem('professoresTurmas', JSON.stringify(professoresTurmas));
+    atualizarProfessoresDisponiveis();
+    atualizarProfessoresAtribuidos();
+  }
+
+  function atualizarProfessoresAtribuidos() {
+    const container = document.getElementById('professores_atribuidos');
+    container.innerHTML = '';
+    const chave = `${turmaHorarioSelecionada.cursoIndex}-${turmaHorarioSelecionada.turmaIndex}`;
+    const lista = professoresTurmas[chave] || [];
+    if (!lista.length) { container.innerHTML = '<p class="empty-message">Nenhum professor atribuído.</p>'; return; }
+    lista.forEach((p, idx) => {
+      const div = document.createElement('div');
+      div.className = 'data-item';
+      div.textContent = `${p.professor} - ${p.disciplina}`;
+      const rm = document.createElement('button'); rm.textContent = 'Remover'; rm.style.marginLeft='8px';
+      rm.onclick = () => { professoresTurmas[chave].splice(idx,1); localStorage.setItem('professoresTurmas', JSON.stringify(professoresTurmas)); atualizarProfessoresDisponiveis(); atualizarProfessoresAtribuidos(); };
+      div.appendChild(rm);
+      container.appendChild(div);
+    });
+  }
+
+  function definirHorario() {
+    if (!turmaHorarioSelecionada) { alert('Selecione uma turma antes.'); return; }
+    const chave = `${turmaHorarioSelecionada.cursoIndex}-${turmaHorarioSelecionada.turmaIndex}`;
+    const qtd = parseInt(document.getElementById('qtd_aulas').value);
+    if (isNaN(qtd) || qtd <= 0) { alert('Informe quantidade de aulas válida'); return; }
+    if (!diasSelecionados.length) { alert('Selecione pelo menos um dia'); return; }
+    // salvar configuração
+    horariosTurmas[chave] = {
+      dias: [...diasSelecionados],
+      aulasPorPeriodo: qtd,
+      professores: (professoresTurmas[chave] || []).slice()
+    };
+    // salvar no localStorage
+    localStorage.setItem('horariosTurmas', JSON.stringify(horariosTurmas));
+    localStorage.setItem('professoresTurmas', JSON.stringify(professoresTurmas));
+    // gerar automaticamente o horário visual
+    gerarHorario();
+    alert('Horário salvo e gerado!');
+    mostrarHorarios();
+  }
+
+  function gerarHorario() {
+    if (!turmaHorarioSelecionada) { alert('Selecione uma turma'); return; }
+    const chave = `${turmaHorarioSelecionada.cursoIndex}-${turmaHorarioSelecionada.turmaIndex}`;
+    const cfg = horariosTurmas[chave];
+    if (!cfg) { alert('Configure primeiro o horário'); return; }
+    // obter disponibilidade dos professores (definida na página secundaria)
+    const horariosProfessores = JSON.parse(localStorage.getItem('horariosProfessores')) || {};
+    const professoresCfg = cfg.professores || [];
+    // montar tabela
+    let html = `<h4>${ (turmasPorCurso[turmaHorarioSelecionada.cursoIndex] || [])[turmaHorarioSelecionada.turmaIndex] } - ${cursos[turmaHorarioSelecionada.cursoIndex] }</h4>`;
+    html += '<table class="horario-table"><tr><th>Aula</th>';
+    cfg.dias.forEach(d => html += `<th>${d}</th>` );
+    html += '</tr>';
+    for (let a = 0; a < cfg.aulasPorPeriodo; a++) {
+      html += `<tr><td>${a+1}ª</td>`;
+      cfg.dias.forEach((dia, di) => {
+        // distribuir professor simples round-robin tentando respeitar disponibilidade
+        let cell = '<td>-<br><small>(sem professor)</small></td>';
+        for (let p = 0; p < professoresCfg.length; p++) {
+          const idx = (a*cfg.dias.length + di + p) % professoresCfg.length;
+          const profObj = professoresCfg[idx];
+          const disponibilidade = horariosProfessores[profObj.professor] || [];
+          if (disponibilidade.includes(dia)) {
+            cell = `<td>${profObj.disciplina}<br><b>${profObj.professor}</b></td>`;
+            break;
+          }
+        }
+        html += cell;
+      });
+      html += '</tr>';
+    }
+    html += '</table>';
+    document.getElementById('tabela_horario').innerHTML = html;
+    document.getElementById('secao_visualizar_horario').style.display = 'block';
+  }
+
+    function gerarTodosHorarios() {
+  const keys = Object.keys(horariosTurmas);
+  if (!keys.length) {
+    alert("Nenhuma turma configurada!");
+    return;
+  }
+
+  const horariosProfessores = JSON.parse(localStorage.getItem('horariosProfessores')) || {};
+  let html = "";
+
+  keys.forEach(k => {
+    const cfg = horariosTurmas[k];
+    if (!cfg) return;
+
+    const [ci, ti] = k.split('-').map(Number);
+    const nomeTurma = (turmasPorCurso[ci] || [])[ti] || "Turma";
+    const nomeCurso = cursos[ci] || "Curso";
+    const professoresCfg = cfg.professores || [];
+
+    html += `<h4>${nomeTurma} - ${nomeCurso}</h4>`;
+    html += '<table class="horario-table"><tr><th>Aula</th>';
+    cfg.dias.forEach(d => html += `<th>${d}</th>` );
+    html += '</tr>';
+
+    for (let a = 0; a < cfg.aulasPorPeriodo; a++) {
+      html += `<tr><td>${a+1}ª</td>`;
+      cfg.dias.forEach((dia, di) => {
+        let cell = '<td>-<br><small>(sem professor)</small></td>';
+        for (let p = 0; p < professoresCfg.length; p++) {
+          const idx = (a*cfg.dias.length + di + p) % professoresCfg.length;
+          const profObj = professoresCfg[idx];
+          const disponibilidade = horariosProfessores[profObj.professor] || [];
+          if (disponibilidade.includes(dia)) {
+            cell = `<td>${profObj.disciplina}<br><b>${profObj.professor}</b></td>`;
+            break;
+          }
+        }
+        html += cell;
+      });
+      html += '</tr>';
+    }
+
+    html += '</table><hr>';
+  });
+
+    document.getElementById('tabela_horario').innerHTML = html;
+    document.getElementById('secao_visualizar_horario').style.display = 'block';
+    }
+
+
+  // ---- IR PARA A PÁGINA SECUNDÁRIA (definir disponibilidade dos professores) ----
+  function irParaSegundaPagina() {
+    // garante dados salvos (cada função já salva, mas por segurança salvamos professores)
+    localStorage.setItem('professores', JSON.stringify(professores));
+    window.location.href = 'horario_prof.html';
+  }
+
+  function limparLocalStorage() {
+        localStorage.clear();
+        alert("Todos os dados foram apagados!");
+        refreshPage();}
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IF Horários Login</title>
+  <link rel="stylesheet" href="log.css">
+</head>
+<body>
+
+  <header>
+    <div class="titulo">
+      <h1>IF Horários</h1>
+      <h5>Seja bem-vindo!!</h5>
+    </div>
+  </header>
+
+  <div class="main-content">
+    <h1 id="formTitle">LOGIN</h1>
+    
+    <div class="container">
+      <form id="usuarioForm">
+        <div id="nomeContainer" style="display: none;">
+          <label for="nome">Nome:</label>
+          <input type="text" id="nome" name="nome" placeholder="Digite seu nome">
+        </div>
+
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required placeholder="Digite seu email">
+
+        <label for="senha">Senha:</label>
+        <input type="password" id="senha" name="senha" required placeholder="Digite sua senha">
+
+        <a href="#" id="linkRecuperar" onclick="recuperarSenha()">Esqueceu a senha?</a>
+        
+        <button type="submit" id="submitBtn">Entrar</button>
+        
+        <button type="button" id="botaoAlternar" onclick="alternarModo()">Ainda não tem conta? Cadastre-se</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <h2>Equipe</h2>
+    <div class="footer-dupla">
+      <div class="footer-col">
+        <p class="footer-name">André Pogorzelski</p>
+        <div class="footer-icons">
+          <a href="https://www.instagram.com" target="_blank">
+            <img src="img/insta.png" alt="Instagram">
+          </a>
+          <a href="https://web.whatsapp.com" target="_blank">
+            <img src="img/whats.webp" alt="WhatsApp">
+          </a>
+        </div>
+      </div>
+      
+      <div class="footer-col">
+        <p class="footer-name">João Paulo</p>
+        <div class="footer-icons">
+          <a href="https://www.instagram.com" target="_blank">
+            <img src="img/insta.png" alt="Instagram">
+          </a>
+          <a href="https://web.whatsapp.com" target="_blank">
+            <img src="img/whats.webp" alt="WhatsApp">
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    let modoCadastro = false;
+
+    function alternarModo() {
+      modoCadastro = !modoCadastro;
+
+      document.getElementById("formTitle").innerText = modoCadastro ? "CADASTRO" : "LOGIN";
+      document.getElementById("submitBtn").innerText = modoCadastro ? "Cadastrar" : "Entrar";
+      document.getElementById("nomeContainer").style.display = modoCadastro ? "block" : "none";
+      
+      document.getElementById("linkRecuperar").style.display = modoCadastro ? "none" : "block";
+
+      const botaoAlternar = document.querySelector("button[onclick='alternarModo()']");
+      botaoAlternar.innerText = modoCadastro ? "Já tem conta? Faça login" : "Ainda não tem conta? Cadastre-se";
+    }
+
+    function recuperarSenha() {
+      const email = document.getElementById('email').value;
+      if (!email) {
+        alert("Por favor, preencha o campo de e-mail para recuperar a senha.");
+      } else {
+        const dados = JSON.parse(localStorage.getItem("usuarios")) || {};
+        if (dados[email]) {
+          alert(`Um link de recuperação foi enviado para o e-mail: ${email}`);
+        } else {
+          alert("E-mail não encontrado. Verifique ou cadastre-se.");
+        }
+      }
+    }
+
+    document.getElementById("usuarioForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const nome = document.getElementById("nome").value;
+      const email = document.getElementById("email").value;
+      const senha = document.getElementById("senha").value;
+
+      let usuarios = JSON.parse(localStorage.getItem("usuarios")) || {};
+
+      if (modoCadastro) {
+        if (usuarios[email]) {
+          alert("Este e-mail já está cadastrado.");
+        } else {
+          usuarios[email] = { nome, senha };
+          localStorage.setItem("usuarios", JSON.stringify(usuarios));
+          alert("Cadastro realizado com sucesso!");
+          alternarModo(); // Volta para modo login
+        }
+      } else {
+        if (usuarios[email] && usuarios[email].senha === senha) {
+          alert(`Bem-vindo, ${usuarios[email].nome}! Login realizado com sucesso.`);
+          window.location.href='Cadastros.html'
+        } else {
+          alert("Email ou senha incorretos.");
+        }
+      }
+    });
+    
+    // Inicializar no modo login
+    alternarModo();
+  </script>
+</body>
+</html>

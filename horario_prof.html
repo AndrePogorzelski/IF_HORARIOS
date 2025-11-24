@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Horários dos Professores</title>
+  <link rel="stylesheet" href="apresentacao.css">
+  <link rel="stylesheet" href="cadastros.css">
+  <header>
+    <div class="titulo">
+      <h1>Definir disponibilidade - Professores</h1>
+      <p>Escolha um professor, marque os dias/turnos que ele pode lecionar e salve.</p>
+    </div>
+  </header>
+  </head>
+<body>
+  <div class="container">
+    <div style="display:flex; gap:10px; align-items:center;">
+      <label for="selecionarProfessor"><h3>Professor:</h3></label>
+      <select id="selecionarProfessor">
+        <option value="">-- Selecione --</option>
+      </select>
+      <button onclick="carregarSelecionado()">Carregar</button>
+      <button class="btn-voltar" onclick="voltar()">Voltar</button>
+    </div>
+
+    <div style="margin-top:12px;">
+      <div class="dias-container" id="diasContainer">
+        <div class="botao-dia" onclick="toggleDay(this)">Segunda (manhã)</div>
+        <div class="botao-dia" onclick="toggleDay(this)">Segunda (tarde)</div>
+        <div class="botao-dia" onclick="toggleDay(this)">Terça (manhã)</div>
+        <div class="botao-dia" onclick="toggleDay(this)">Terça (tarde)</div>
+        <div class="botao-dia" onclick="toggleDay(this)">Quarta (manhã)</div>
+        <div class="botao-dia" onclick="toggleDay(this)">Quarta (tarde)</div>
+        <div class="botao-dia" onclick="toggleDay(this)">Quinta (manhã)</div>
+        <div class="botao-dia" onclick="toggleDay(this)">Quinta (tarde)</div>
+        <div class="botao-dia" onclick="toggleDay(this)">Sexta (manhã)</div>
+        <div class="botao-dia" onclick="toggleDay(this)">Sexta (tarde)</div>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <button onclick="salvarDisponibilidade()">Salvar Disponabilidade</button>
+      <button onclick="limparDisponibilidade()">Limpar seleção</button>
+    </div>
+
+    <div class="lista-dias" id="listaDiasSalvos">
+      <h3>Dispo. salvas</h3>
+      <div id="conteudoDiasSalvos">Nenhuma professor carregado</div>
+    </div>
+  </div>
+  <footer>
+        <h2>Equipe</h2>
+        <div class="footer-dupla">
+            <div class="footer-col">
+                <p class="footer-name">André Pogorzelski</p>
+                <div class="footer-icons">
+                    <a href="https://www.instagram.com" target="_blank">
+                      <img src="IMG/insta.png" alt="Instagram">
+                    </a>
+                    <a href="https://web.whatsapp.com" target="_blank">
+                        <img src="IMG/whats.webp" alt="WhatsApp">
+                    </a>
+                </div>
+            </div>
+            
+            <div class="footer-col">
+                <p class="footer-name">João Paulo</p>
+                <div class="footer-icons">
+                    <a href="https://www.instagram.com" target="_blank">
+                        <img src="IMG/insta.png" alt="Instagram">
+                    </a>
+                    <a href="https://web.whatsapp.com" target="_blank">
+                        <img src="IMG/whats.webp" alt="WhatsApp">
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+<script>
+  let professores = [];
+  let horariosProfessores = {}; // { 'Professor Nome' : ['Segunda (manhã)', ...] }
+  let selecionado = '';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    professores = JSON.parse(localStorage.getItem('professores')) || [];
+    horariosProfessores = JSON.parse(localStorage.getItem('horariosProfessores')) || {};
+    preencherSelect();
+    atualizarListaSalvos();
+  });
+
+  function preencherSelect(){
+    const sel = document.getElementById('selecionarProfessor');
+    sel.innerHTML = '<option value="">-- selecione --</option>';
+    professores.forEach((p,i) => {
+      const opt = document.createElement('option'); opt.value = p; opt.textContent = p; sel.appendChild(opt);
+    });
+  }
+
+  function carregarSelecionado(){
+    const sel = document.getElementById('selecionarProfessor');
+    const nome = sel.value;
+    if (!nome) { alert('Escolha um professor'); return; }
+    selecionado = nome;
+    // reset visual
+    document.querySelectorAll('.botao-dia').forEach(b => b.classList.remove('selecionado'));
+    const dias = horariosProfessores[nome] || [];
+    dias.forEach(d => {
+      document.querySelectorAll('.botao-dia').forEach(b => { if (b.textContent === d) b.classList.add('selecionado'); });
+    });
+    atualizarListaSalvos();
+  }
+
+  function toggleDay(el) {
+    el.classList.toggle('selecionado');
+  }
+
+  function salvarDisponibilidade(){
+    if (!selecionado) { alert('Carregue um professor (button carregar) antes ou selecione no dropdown e clique carregar.'); return; }
+    const dias = Array.from(document.querySelectorAll('.botao-dia.selecionado')).map(b => b.textContent);
+    horariosProfessores[selecionado] = dias;
+    localStorage.setItem('horariosProfessores', JSON.stringify(horariosProfessores));
+    alert(`Disponibilidade salva para ${selecionado}: ${dias.join(', ') || '(nenhum)'}`);
+    atualizarListaSalvos();
+  }
+
+  function limparDisponibilidade(){
+    document.querySelectorAll('.botao-dia').forEach(b => b.classList.remove('selecionado'));
+  }
+
+  function atualizarListaSalvos(){
+    const div = document.getElementById('conteudoDiasSalvos');
+    div.innerHTML = '';
+    if (!Object.keys(horariosProfessores).length) { div.innerHTML = '<p class="empty-message">Nenhuma disponibilidade salva.</p>'; return; }
+    const ul = document.createElement('ul');
+    for (const prof in horariosProfessores) {
+      const li = document.createElement('li');
+      li.innerHTML = `<b>${prof}</b>: ${ (horariosProfessores[prof].length ? horariosProfessores[prof].join(', ') : '<em>nenhum dia</em>') }`;
+      ul.appendChild(li);
+    }
+    div.appendChild(ul);
+  }
+
+  function voltar(){
+    // já está salvo em localStorage; apenas voltar
+    window.location.href = 'cadastros.html';
+  }
+</script>
+</body>
+</html>
